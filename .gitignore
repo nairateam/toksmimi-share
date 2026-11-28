@@ -1,0 +1,11 @@
+/node_modules
+/.next/
+/out/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+# Secrets: WordPress application password, Gemini key, passcode.
+.env
+.env.*
+!.env.example
+.vercel

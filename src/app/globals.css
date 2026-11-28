@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* Toksmimi Foods colours, from the store's theme. */
+@theme inline {
+  --color-green: #1f5b3a;
+  --color-sun: #f5c242;
+  --color-cream: #fbf8f2;
+  --color-ink: #1b1b1b;
+  --color-ink-2: #3d3a35;
+  --color-muted: #7a7469;
+  --color-line: #e7e1d6;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
