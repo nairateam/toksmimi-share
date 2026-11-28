@@ -22,6 +22,12 @@ function config() {
   return { url, auth: `Basic ${Buffer.from(`${user}:${password}`).toString("base64")}` };
 }
 
+/**
+ * The login, sent twice: the standard header, and X-Toksmimi-Auth for hosts that strip it
+ * (the "Toksmimi App Login" plugin in wordpress/ hands that one to WordPress).
+ */
+export const loginHeaders = (auth: string) => ({ Authorization: auth, "X-Toksmimi-Auth": auth });
+
 // Replies that mean "the login didn't work", whatever WooCommerce's wording.
 const LOGIN_REFUSED = new Set(["rest_not_logged_in", "woocommerce_rest_cannot_view", "woocommerce_rest_cannot_create", "rest_cannot_create", "invalid_username", "incorrect_password"]);
 
@@ -29,7 +35,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { url, auth } = config();
   const response = await fetch(`${url}/wp-json${path}`, {
     ...init,
-    headers: { Authorization: auth, Accept: "application/json", ...init.headers },
+    headers: { ...loginHeaders(auth), Accept: "application/json", ...init.headers },
     cache: "no-store",
   });
   const body = await response.json().catch(() => null);

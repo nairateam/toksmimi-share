@@ -47,3 +47,16 @@ share menu.
 | `src/proxy.ts`, `src/lib/auth.ts` | Passcode login (signed cookie, 30 days) |
 
 Store credentials and the Gemini key stay on the server; the phone only ever talks to this app.
+
+## If the store refuses the login
+
+Open **/check** in the app: it tests the connection step by step and says what to fix.
+
+Some hosts (Toksmimi's LiteSpeed server included) remove the `Authorization` header before WordPress
+sees it, even with the usual `.htaccess` rule. The app therefore also sends its login as
+`X-Toksmimi-Auth`, and the small plugin in `wordpress/toksmimi-app-login/` hands that to WordPress,
+which checks it like any application password (for API requests only).
+
+Install it once: zip the `toksmimi-app-login` folder, then WP admin → Plugins → Add New →
+Upload Plugin → Install → Activate. Use forward-slash paths in the zip, e.g.
+`tar -a -cf toksmimi-app-login.zip toksmimi-app-login` on Windows.
