@@ -1,4 +1,5 @@
 import "server-only";
+import { loginHeaders } from "./woo";
 
 /*
  * Works out, step by step and in plain language, why the store might refuse the app.
@@ -7,10 +8,9 @@ import "server-only";
 
 export type CheckResult = { ok: boolean; title: string; detail: string; fix?: string };
 
-const HTACCESS_FIX = `In the site's .htaccess file (hosting File Manager, top of the file), add these two lines:
-RewriteEngine On
-RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-Or ask the host to "pass the Authorization header through to PHP".`;
+const LOGIN_FIX = `This host removes the login header, so install the small "Toksmimi App Login" plugin, which lets the app sign in another way:
+WP admin → Plugins → Add New → Upload Plugin → choose toksmimi-app-login.zip → Install → Activate.
+Then reload this page. If it still fails, ask the host to "pass the Authorization header through to PHP".`;
 
 const strip = (text: unknown) => String(text ?? "").replace(/<[^>]+>/g, "");
 
@@ -50,7 +50,7 @@ export async function checkConnection(): Promise<CheckResult[]> {
         },
   );
 
-  const me = await fetch(`${url}/wp-json/wp/v2/users/me?context=edit`, { headers: { Authorization: auth }, cache: "no-store" });
+  const me = await fetch(`${url}/wp-json/wp/v2/users/me?context=edit`, { headers: loginHeaders(auth), cache: "no-store" });
   const meBody = await me.json().catch(() => null);
   const code = String(meBody?.code ?? "");
 
@@ -59,8 +59,8 @@ export async function checkConnection(): Promise<CheckResult[]> {
       results.push({
         ok: false,
         title: "Login",
-        detail: "WordPress got the request but no login with it: the web server removes the login header before WordPress sees it. This is common on LiteSpeed and Apache hosting.",
-        fix: HTACCESS_FIX,
+        detail: "WordPress got the request but no login with it: the web server removes the login header before WordPress sees it, even with the .htaccess rule. This happens on some LiteSpeed and Apache hosting.",
+        fix: LOGIN_FIX,
       });
     } else if (code === "invalid_username" || code === "incorrect_password") {
       results.push({
@@ -88,7 +88,7 @@ export async function checkConnection(): Promise<CheckResult[]> {
   }
   results.push({ ok: true, title: "Permissions", detail: `Role: ${roles.join(", ")}. Can manage products.` });
 
-  const cats = await fetch(`${url}/wp-json/wc/v3/products/categories?per_page=1`, { headers: { Authorization: auth }, cache: "no-store" });
+  const cats = await fetch(`${url}/wp-json/wc/v3/products/categories?per_page=1`, { headers: loginHeaders(auth), cache: "no-store" });
   const catsBody = await cats.json().catch(() => null);
   results.push(
     cats.ok
