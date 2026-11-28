@@ -22,6 +22,9 @@ function config() {
   return { url, auth: `Basic ${Buffer.from(`${user}:${password}`).toString("base64")}` };
 }
 
+// Replies that mean "the login didn't work", whatever WooCommerce's wording.
+const LOGIN_REFUSED = new Set(["rest_not_logged_in", "woocommerce_rest_cannot_view", "woocommerce_rest_cannot_create", "rest_cannot_create", "invalid_username", "incorrect_password"]);
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { url, auth } = config();
   const response = await fetch(`${url}/wp-json${path}`, {
@@ -31,6 +34,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   const body = await response.json().catch(() => null);
   if (!response.ok) {
+    const code = body && typeof body === "object" && "code" in body ? String(body.code) : "";
+    if (response.status === 401 || LOGIN_REFUSED.has(code)) {
+      throw new StoreError("WordPress didn’t accept the app’s login. Open the connection check to see why.", response.status);
+    }
     const message = (body && typeof body === "object" && "message" in body && String(body.message)) || response.statusText;
     throw new StoreError(`Store said: ${message.replace(/<[^>]+>/g, "")}`, response.status);
   }

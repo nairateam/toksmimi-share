@@ -253,7 +253,14 @@ export function Workbench({ categories, storeError }: { categories: Category[]; 
       </header>
 
       <main className="flex flex-col gap-4 px-4 pt-4">
-        {storeError ? <Banner tone="red">{storeError}</Banner> : null}
+        {storeError ? (
+          <Banner tone="red">
+            <span>{storeError}</span>
+            <a href="/check" className="ml-auto shrink-0 font-semibold underline">
+              Check
+            </a>
+          </Banner>
+        ) : null}
         {notice ? (
           <Banner tone="green" onClose={() => setNotice(null)}>
             {notice}
